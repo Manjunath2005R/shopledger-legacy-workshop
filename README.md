@@ -1,0 +1,46 @@
+# ShopLedger
+
+ShopLedger POS is a small point-of-sale application for retail and wholesale billing. It manages product inventory, GST invoices, orders, customer Khata balances and settlements, and tax reports.
+
+## Stack and storage
+
+- Node.js with CommonJS modules and Express 4 for the HTTP API and server-rendered invoice page.
+- Browser UI built with HTML, CSS, and JavaScript.
+- Application data is stored as JSON in `data/db.json`. The persistence module reads and writes that file; writes use a temporary file followed by a rename.
+- GSTR-1 reporting groups order lines by HSN and GST rate and can export a CSV.
+
+## Quickstart
+
+```sh
+npm install
+npm start
+node --test
+```
+
+The server starts on the port configured in `config.js` (3000 by default). `node --test` runs the built-in Node.js test runner. The package's `npm test` script is currently a placeholder and exits with an error.
+
+## Module map
+
+| Area | Responsibility |
+| --- | --- |
+| `server.js` | Creates the Express app, mounts API routers, serves static UI assets, and renders invoice pages. |
+| `routes/` | Product, order, customer, pricing, and report HTTP endpoints. |
+| `lib/` | Business logic for orders, inventory, pricing, coupons, customers, reports, invoices, GSTR-1, and JSON storage. |
+| `public/` | POS and reporting browser interface, styles, and client-side interactions. |
+| `config.js` | Shop details, server port, tax defaults, coupon definitions, and admin key. |
+| `data/db.json` | Persistent products, orders, customers, settlements, audit entries, and ID counters. |
+| `tests/` | Node.js built-in test-runner tests, including storage, reporting, invoice, inventory, and Khata coverage. |
+| `.github/workflows/ci.yml` | Runs `node --test` on pushes and pull requests using Node.js 20 and 22. |
+
+## Isolated bug-fix pull requests
+
+- **#1 Invoice GST & Coupon Caps:** aligns invoice totals and GST breakdown with checkout coupon caps and item GST rates.
+- **#2 Last-Unit Stock & Cancellation Restore:** permits ordering the final sellable unit and restores inventory when an order is cancelled without double restoration.
+- **#3 Chronological Order History & Numeric Khata Settlements:** sorts and date-filters orders chronologically and applies numeric, validated Khata settlements.
+
+## Engineering upgrades on `feat/improvisations`
+
+- **Crash-Safe Atomic JSON Storage:** writes serialized data to a temporary file in the target directory, syncs it, and renames it over the database file.
+- **GSTR-1 HSN-Wise Tax Summary & CSV Export:** summarizes non-cancelled order lines by HSN and GST rate and provides a CSV download and audit view.
+- **80mm Thermal Receipt Print Mode:** adds an invoice-page toggle and compact thermal print styling while retaining the standard invoice print layout.
+- **GitHub Actions CI:** runs the Node.js test suite on Node.js 20 and 22 for pushes and pull requests.

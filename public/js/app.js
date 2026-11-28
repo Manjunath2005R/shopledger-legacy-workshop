@@ -37,6 +37,15 @@ function fmtMoney(n) {
   return '₹' + val.toFixed(2);
 }
 
+function escapeHtml(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function loadDashboardSummary() {
   get('/api/reports/dashboard', function (data) {
     if (!data || !data.summary) return;
@@ -426,6 +435,31 @@ function loadGstReconciliation() {
   });
 }
 
+function loadGstr1Summary() {
+  get('/api/reports/gstr1-summary', function (data) {
+    if (!Array.isArray(data)) return;
+    var html = '';
+    for (var i = 0; i < data.length; i++) {
+      var row = data[i];
+      html += '<tr>' +
+        '<td>' + escapeHtml(row.hsn) + '</td>' +
+        '<td>' + escapeHtml(row.description) + '</td>' +
+        '<td class="r">' + escapeHtml(row.gstRate) + '%</td>' +
+        '<td class="r">' + escapeHtml(row.totalQty) + '</td>' +
+        '<td class="r">' + fmtMoney(row.taxableValue) + '</td>' +
+        '<td class="r">' + fmtMoney(row.cgst) + '</td>' +
+        '<td class="r">' + fmtMoney(row.sgst) + '</td>' +
+        '<td class="r">' + fmtMoney(row.totalTax) + '</td>' +
+        '<td class="r"><strong>' + fmtMoney(row.invoiceValue) + '</strong></td>' +
+        '</tr>';
+    }
+    if (!html) {
+      html = '<tr><td colspan="9" class="c" style="padding:24px;color:#64748b">No GSTR-1 summary data.</td></tr>';
+    }
+    document.querySelector('#gstr1-table tbody').innerHTML = html;
+  });
+}
+
 function showTab(which) {
   var tabs = ['new', 'orders', 'khata', 'audit'];
   for (var i = 0; i < tabs.length; i++) {
@@ -437,6 +471,7 @@ function showTab(which) {
   if (which === 'khata') loadCustomersDropdown();
   if (which === 'audit') {
     loadGstReconciliation();
+    loadGstr1Summary();
     renderInventoryAuditTable();
   }
 }
@@ -447,6 +482,9 @@ document.getElementById('tab-orders').onclick = function () { showTab('orders');
 document.getElementById('tab-khata').onclick = function () { showTab('khata'); return false; };
 document.getElementById('tab-audit').onclick = function () { showTab('audit'); return false; };
 document.getElementById('recon-alert-btn').onclick = function () { showTab('audit'); };
+document.getElementById('export-gstr1').onclick = function () {
+  window.location.href = '/api/reports/gstr1.csv';
+};
 
 document.getElementById('pos-search').oninput = function () {
   renderCatalogTable();

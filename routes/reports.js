@@ -4,6 +4,7 @@ var store = require('../lib/store');
 var reports = require('../lib/reports');
 var pricing = require('../lib/pricing');
 var coupons = require('../lib/coupons');
+var gstr1 = require('../lib/gstr1');
 
 var router = express.Router();
 
@@ -19,6 +20,18 @@ router.get('/reports/dashboard', function (req, res) {
 router.get('/reports/gst-reconciliation', function (req, res) {
   var db = store.read();
   res.json(reports.getGstReconciliation(db));
+});
+
+router.get('/reports/gstr1-summary', function (req, res) {
+  var db = store.read();
+  res.json(gstr1.buildSummary(db));
+});
+
+router.get('/reports/gstr1.csv', function (req, res) {
+  var db = store.read();
+  res.attachment('gstr1-summary.csv');
+  res.type('text/csv; charset=utf-8');
+  res.send(gstr1.toCsv(gstr1.buildSummary(db)));
 });
 
 // Cart live preview calculation for the POS drawer
