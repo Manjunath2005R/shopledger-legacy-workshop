@@ -5,6 +5,8 @@ var pricing = require('../lib/pricing');
 var coupons = require('../lib/coupons');
 var orders = require('../lib/orders');
 var ledger = require('../lib/ledger');
+var mutex = require('../lib/mutex');
+var auditChain = require('../lib/audit-chain');
 
 var router = express.Router();
 
@@ -26,7 +28,8 @@ router.get('/orders/:id', function (req, res) {
   res.json(o);
 });
 
-router.post('/orders', function (req, res) {
+router.post('/orders', function (req, res, next) {
+  return mutex.withLock(function () {
   var db = store.read();
   var body = req.body || {};
   var items = [];
@@ -106,12 +109,19 @@ router.post('/orders', function (req, res) {
   });
 
   store.appendAudit(db, 'ORDER_CREATED', 'Order #' + order.id + ' (' + customerName + ') ₹' + order.total.toFixed(2));
+  auditChain.appendAuditChain(db, {
+    action: 'ORDER_CREATED',
+    orderOrCustomerId: order.id,
+    amount: order.total
+  });
   store.write(db);
 
   res.status(201).json(order);
+  }).catch(next);
 });
 
-router.post('/orders/:id/cancel', function (req, res) {
+router.post('/orders/:id/cancel', function (req, res, next) {
+  return mutex.withLock(function () {
   var db = store.read();
   var reason = (req.body && req.body.reason) ? req.body.reason : 'Cancelled from order desk';
   var result = orders.cancel(db, req.params.id, reason);
@@ -121,9 +131,15 @@ router.post('/orders/:id/cancel', function (req, res) {
   }
 
   store.appendAudit(db, 'ORDER_CANCELLED', 'Order #' + result.order.id + ' cancelled');
+  auditChain.appendAuditChain(db, {
+    action: 'ORDER_CANCELLED',
+    orderOrCustomerId: result.order.id,
+    amount: -Math.abs(Number(result.order.total || 0))
+  });
   store.write(db);
 
   res.json(result.order);
+  }).catch(next);
 });
 
 module.exports = router;

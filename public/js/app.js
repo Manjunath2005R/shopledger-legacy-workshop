@@ -435,6 +435,23 @@ function loadGstReconciliation() {
   });
 }
 
+function loadAuditChainStatus() {
+  get('/api/audit/verify', function (data) {
+    var indicator = document.getElementById('audit-chain-status');
+    if (!indicator) return;
+    if (data && data.valid) {
+      indicator.className = 'status-pill completed';
+      indicator.textContent = 'Ledger Chain Verified';
+    } else {
+      indicator.className = 'status-pill cancelled';
+      indicator.textContent = 'Tamper Detected';
+      if (data && data.brokenIndex != null) {
+        indicator.title = 'Broken link at entry ' + data.brokenIndex;
+      }
+    }
+  });
+}
+
 function loadGstr1Summary() {
   get('/api/reports/gstr1-summary', function (data) {
     if (!Array.isArray(data)) return;
@@ -472,6 +489,7 @@ function showTab(which) {
   if (which === 'audit') {
     loadGstReconciliation();
     loadGstr1Summary();
+    loadAuditChainStatus();
     renderInventoryAuditTable();
   }
 }
@@ -615,3 +633,4 @@ loadProducts();
 loadCustomersDropdown();
 loadDashboardSummary();
 loadGstReconciliation();
+loadAuditChainStatus();

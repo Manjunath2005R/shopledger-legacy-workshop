@@ -44,3 +44,11 @@ The server starts on the port configured in `config.js` (3000 by default). `node
 - **GSTR-1 HSN-Wise Tax Summary & CSV Export:** summarizes non-cancelled order lines by HSN and GST rate and provides a CSV download and audit view.
 - **80mm Thermal Receipt Print Mode:** adds an invoice-page toggle and compact thermal print styling while retaining the standard invoice print layout.
 - **GitHub Actions CI:** runs the Node.js test suite on Node.js 20 and 22 for pushes and pull requests.
+
+## Engineering & Architecture Decisions
+
+- **Atomic persistence:** JSON is written to a temporary file, fsynced, and renamed into place; the containing directory is also synced where supported.
+- **Concurrency control:** an in-process async mutex wraps each order and Khata mutation from database read through write, preventing concurrent requests from interleaving those steps.
+- **Audit integrity:** order creation, cancellation, and Khata settlement events form a SHA-256 hash chain that the audit endpoint verifies.
+- **Money precision:** checkout, invoice, GST, and Khata calculations use integer cents internally so rounded line taxes and balances stay in parity.
+- **Invariant coverage:** `tests/invariants.test.js` runs a seeded 250-step simulation of orders, coupons, cancellations, and settlements, checking invoice parity, stock, Khata balances, and audit-chain integrity.

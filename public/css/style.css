@@ -425,6 +425,13 @@ body {
   letter-spacing: 0.03em;
 }
 
+.audit-statuses {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
 .status-pill.completed {
   background: #dcfce7;
   color: #15803d;

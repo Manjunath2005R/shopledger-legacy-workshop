@@ -5,8 +5,14 @@ var reports = require('../lib/reports');
 var pricing = require('../lib/pricing');
 var coupons = require('../lib/coupons');
 var gstr1 = require('../lib/gstr1');
+var auditChain = require('../lib/audit-chain');
 
 var router = express.Router();
+
+router.get('/audit/verify', function (req, res) {
+  var db = store.read();
+  res.json(auditChain.verifyAuditChain(db));
+});
 
 router.get('/reports/dashboard', function (req, res) {
   var db = store.read();
