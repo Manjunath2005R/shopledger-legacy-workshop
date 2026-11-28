@@ -13,7 +13,18 @@ var customerRoutes = require('./routes/customers');
 var reportRoutes = require('./routes/reports');
 
 var app = express();
+app.use(function (req, res, next) {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  next();
+});
 app.use(bodyParser.json());
+app.use(function (err, req, res, next) {
+  if (err instanceof SyntaxError && err.status === 400) {
+    return res.status(400).json({ error: 'Invalid JSON payload' });
+  }
+  next(err);
+});
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/api', productRoutes);

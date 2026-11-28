@@ -52,3 +52,22 @@ The server starts on the port configured in `config.js` (3000 by default). `node
 - **Audit integrity:** order creation, cancellation, and Khata settlement events form a SHA-256 hash chain that the audit endpoint verifies.
 - **Money precision:** checkout, invoice, GST, and Khata calculations use integer cents internally so rounded line taxes and balances stay in parity.
 - **Invariant coverage:** `tests/invariants.test.js` runs a seeded 250-step simulation of orders, coupons, cancellations, and settlements, checking invoice parity, stock, Khata balances, and audit-chain integrity.
+
+## Request lifecycle
+
+```mermaid
+flowchart LR
+  A[HTTP Request] --> B[Idempotency Guard]
+  B --> C[Async Mutex]
+  C --> D[Cent-Exact Pricing and Inventory Engine]
+  D --> E[SHA-256 Audit Chain]
+  E --> F[Atomic fsync Store]
+```
+
+The idempotency guard is bypassed when no key is supplied. The mutex protects the full mutation transaction, including database reads and writes.
+
+## Idempotency and benchmark
+
+`POST /api/orders` and `POST /api/khata/:id/settle` accept an `Idempotency-Key` header. A repeated key and endpoint with the same canonical JSON payload replays the cached status and response body with `X-Idempotent-Replay: true`. Reusing that key and endpoint with a different payload returns `409` with a payload mismatch error. The in-memory FIFO cache holds up to 500 entries and resets when the process restarts.
+
+Run `node scripts/benchmark.js` to execute 1,000 deterministic mixed ledger operations against a temporary JSON store. The report includes throughput, latency percentiles, invariant drift, and SHA-256 chain verification.
