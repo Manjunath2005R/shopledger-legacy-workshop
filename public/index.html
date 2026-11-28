@@ -345,7 +345,10 @@
             <h2 class="panel-title">Accountant Invoice vs. Order Ledger Reconciliation</h2>
             <p class="panel-desc">Compares stored Order Ledger totals (<code>lib/pricing.js</code>) against the Accountant Tax Invoice renderer (<code>lib/invoice.js</code>).</p>
           </div>
-          <div id="recon-summary-pill" class="status-pill cancelled">Checking...</div>
+          <div class="audit-statuses">
+            <div id="recon-summary-pill" class="status-pill cancelled">Checking...</div>
+            <div id="audit-chain-status" class="status-pill cancelled" aria-live="polite">Checking Ledger Chain...</div>
+          </div>
         </div>
 
         <div class="table-wrap">
@@ -365,6 +368,34 @@
                 <th class="r">Invoice Total</th>
                 <th class="r">Variance (Δ)</th>
                 <th>Audit Status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom: 20px;">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">HSN-Wise GSTR-1 Summary</h2>
+            <p class="panel-desc">Taxable values and GST grouped by HSN code and GST rate for non-cancelled orders.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="export-gstr1">Export GSTR-1 CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table id="gstr1-table" class="data-table">
+            <thead>
+              <tr>
+                <th>HSN Code</th>
+                <th>Description</th>
+                <th class="r">GST Rate %</th>
+                <th class="r">Total Qty</th>
+                <th class="r">Taxable Value</th>
+                <th class="r">CGST</th>
+                <th class="r">SGST</th>
+                <th class="r">Total Tax</th>
+                <th class="r">Invoice Value</th>
               </tr>
             </thead>
             <tbody></tbody>
